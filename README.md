@@ -1,4 +1,4 @@
-# VAPT & Evidence Forensics Triage Workbench (V1)
+# VaptGuard — VAPT & Evidence Forensics Triage Workbench (V1)
 
 A scope-enforced, passive HTTP security assessment and tamper-evident evidence collection workbench written in Python. It validates targets against a default-deny YAML policy, collects HTTP observations, runs deterministic security rules, redacts secrets before persistence, and exports `SHA-256` verified evidence bundles alongside a Markdown audit report.
 
@@ -53,7 +53,7 @@ A scope-enforced, passive HTTP security assessment and tamper-evident evidence c
 ## Setup
 
 ```bash
-python3 -m venv .venv
+python3 -m venv .venv 
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
