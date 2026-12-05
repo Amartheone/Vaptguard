@@ -1,0 +1,90 @@
+[
+  {
+    "rule_id": "HDR-CSP-MISSING",
+    "title": "Missing Content-Security-Policy Header",
+    "description": "The HTTP response does not include a Content-Security-Policy (CSP) header, increasing exposure to Cross-Site Scripting (XSS) and unauthorized resource loading.",
+    "severity": "medium",
+    "confidence": "high",
+    "target_url": "http://127.0.0.1:3000/login",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 3000,
+    "path": "/login",
+    "cwe_ids": ["CWE-693", "CWE-79"],
+    "remediation": "Configure a strict Content-Security-Policy header (for example, \"default-src 'self'; object-src 'none'; base-uri 'self'\") tailored to application assets.",
+    "evidence": {
+      "header": "Content-Security-Policy",
+      "status_code": 200,
+      "observed_headers": {
+        "Authorization": "[REDACTED]",
+        "X-API-Key": "[REDACTED]",
+        "Content-Type": "text/html; charset=utf-8"
+      }
+    },
+    "fingerprint": "a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff01",
+    "discovered_at": "2026-12-05T12:15:00+00:00"
+  },
+  {
+    "rule_id": "COOKIE-HTTPONLY-MISSING",
+    "title": "Cookie 'session_id' Missing HttpOnly Attribute",
+    "description": "The cookie 'session_id' is set without the HttpOnly flag, allowing client-side scripts to read it via document.cookie.",
+    "severity": "high",
+    "confidence": "high",
+    "target_url": "http://127.0.0.1:3000/login",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 3000,
+    "path": "/login",
+    "cwe_ids": ["CWE-1004"],
+    "remediation": "Add the 'HttpOnly' attribute to the 'session_id' Set-Cookie header unless client-side JavaScript explicitly requires access.",
+    "evidence": {
+      "cookie_name": "session_id",
+      "missing_attribute": "HttpOnly",
+      "set_cookie": "session_id=[REDACTED]; Path=/; SameSite=Lax"
+    },
+    "fingerprint": "b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff0202",
+    "discovered_at": "2026-12-05T12:15:00+00:00"
+  },
+  {
+    "rule_id": "HDR-FRAME-PROTECTION-MISSING",
+    "title": "Missing Clickjacking Protection (X-Frame-Options / frame-ancestors)",
+    "description": "The HTTP response lacks both 'X-Frame-Options' and a CSP 'frame-ancestors' directive, leaving the endpoint potentially embeddable in third-party frames.",
+    "severity": "medium",
+    "confidence": "medium",
+    "target_url": "http://127.0.0.1:3000/login",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 3000,
+    "path": "/login",
+    "cwe_ids": ["CWE-1021", "CWE-693"],
+    "remediation": "Set 'Content-Security-Policy: frame-ancestors 'none'' (or 'self') and/or 'X-Frame-Options: DENY' (or 'SAMEORIGIN').",
+    "evidence": {
+      "x_frame_options": null,
+      "csp_has_frame_ancestors": false,
+      "status_code": 200
+    },
+    "fingerprint": "c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff030303",
+    "discovered_at": "2026-12-05T12:15:00+00:00"
+  },
+  {
+    "rule_id": "HDR-XCTO-MISSING",
+    "title": "Missing or Invalid X-Content-Type-Options Header",
+    "description": "The HTTP response does not set 'X-Content-Type-Options: nosniff', allowing browsers to MIME-sniff responses away from the declared Content-Type.",
+    "severity": "low",
+    "confidence": "high",
+    "target_url": "http://127.0.0.1:3000/login",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 3000,
+    "path": "/login",
+    "cwe_ids": ["CWE-693", "CWE-16"],
+    "remediation": "Add the response header 'X-Content-Type-Options: nosniff'.",
+    "evidence": {
+      "header": "X-Content-Type-Options",
+      "observed_value": null,
+      "status_code": 200
+    },
+    "fingerprint": "d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff04040404",
+    "discovered_at": "2026-12-05T12:15:00+00:00"
+  }
+]

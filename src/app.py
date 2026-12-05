@@ -8,6 +8,7 @@ from typing import Sequence
 
 import requests
 
+from src.ai_advisor.advisor import AdvisorProvider, AdvisoryReport, generate_advisory
 from src.collectors.http_collector import HttpCollector, HttpObservation
 from src.core.exceptions import (
     EvidenceVaultError,
@@ -15,7 +16,8 @@ from src.core.exceptions import (
     ScopeConfigurationError,
     VaptWorkbenchError,
 )
-from src.evidence.vault import EvidenceVault, ManifestVerificationResult
+from src.evidence.sanitizer import sanitize_value
+from src.evidence.vault import ArtifactRecord, EvidenceVault, ManifestVerificationResult
 from src.models.finding import Finding
 from src.reporting.markdown_report import write_markdown_report
 from src.rules.cookie_security import evaluate_cookie_security
@@ -35,6 +37,8 @@ class AssessmentResult:
     manifest_path: Path
     report_path: Path
     verification: ManifestVerificationResult
+    advisory_path: Path | None = None
+    advisory: AdvisoryReport | None = None
 
 
 def run_assessment(
@@ -46,6 +50,8 @@ def run_assessment(
     method: str = "GET",
     report_out: str | Path | None = None,
     session: requests.Session | None = None,
+    with_advisor: bool = False,
+    advisor_provider: AdvisorProvider | None = None,
 ) -> AssessmentResult:
     """Execute the full assessment pipeline for an authorized target URL."""
     policy = load_scope_policy(scope_path)
@@ -65,6 +71,25 @@ def run_assessment(
         "findings.json",
         [finding.model_dump(mode="json") for finding in findings],
     )
+    artifacts: list[ArtifactRecord] = [obs_record, findings_record]
+
+    advisory: AdvisoryReport | None = None
+    advisory_path: Path | None = None
+    if with_advisor:
+        sanitized_findings = [
+            finding.model_copy(update={"evidence": sanitize_value(finding.evidence)})
+            for finding in findings
+        ]
+        advisory = generate_advisory(
+            assessment_id=vault.assessment_id,
+            target_url=observation.final_url,
+            findings=sanitized_findings,
+            provider=advisor_provider,
+        )
+        advisory_record = vault.save_json("advisory.json", advisory)
+        artifacts.append(advisory_record)
+        advisory_path = vault.assessment_dir / "advisory.json"
+
     manifest_path = vault.write_manifest()
     verification = vault.verify_manifest()
 
@@ -79,7 +104,8 @@ def run_assessment(
         target_url=observation.final_url,
         findings=findings,
         verification=verification,
-        artifacts=[obs_record, findings_record],
+        artifacts=artifacts,
+        advisory=advisory,
     )
 
     return AssessmentResult(
@@ -90,6 +116,8 @@ def run_assessment(
         manifest_path=manifest_path,
         report_path=report_path,
         verification=verification,
+        advisory_path=advisory_path,
+        advisory=advisory,
     )
 
 
@@ -129,6 +157,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional output path for the Markdown report (default: <evidence-dir>/<assessment-id>/report.md).",
     )
+    parser.add_argument(
+        "--with-advisor",
+        action="store_true",
+        default=False,
+        help="Run the optional advisory-only triage module and include advisory.json and report notes.",
+    )
     return parser
 
 
@@ -145,6 +179,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             assessment_id=args.assessment_id,
             method=args.method,
             report_out=args.report_out,
+            with_advisor=args.with_advisor,
         )
     except (ScopeConfigurationError, OutOfScopeError) as exc:
         print(f"Scope error: {exc}", file=sys.stderr)

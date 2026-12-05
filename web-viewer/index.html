@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaptGuard Evidence Viewer — Static Forensics Triage</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">VAPTGUARD</span>
+        <div>
+          <h1>Evidence Forensics Viewer</h1>
+          <p class="subtitle">Read-only client-side bundle explorer &amp; Web Crypto SHA-256 verifier</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn btn-primary" for="bundle-file-input">
+          Load Local Bundle
+          <input id="bundle-file-input" type="file" multiple hidden />
+        </label>
+        <button id="load-sample-btn" class="btn btn-secondary" type="button">
+          Load Sample Bundle
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="custody-banner" role="note">
+      <strong>Chain-of-Custody Notice:</strong>
+      Local <code>SHA-256</code> manifest verification detects accidental file corruption and uncoordinated post-collection edits, but does <strong>not</strong> provide cryptographic non-repudiation. Anyone with local filesystem write access can modify both an artifact and <code>manifest.json</code> together.
+    </section>
+
+    <section class="card" aria-labelledby="summary-heading">
+      <div class="card-header">
+        <h2 id="summary-heading">Evidence Bundle Summary</h2>
+        <span id="bundle-source-badge" class="pill pill-neutral">Sample Bundle</span>
+      </div>
+      <div class="summary-grid">
+        <div class="stat-box">
+          <span class="stat-label">Assessment ID</span>
+          <code id="meta-assessment-id" class="stat-value mono">—</code>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Target &amp; Scope</span>
+          <code id="meta-target-url" class="stat-value mono">—</code>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Timestamp (UTC)</span>
+          <code id="meta-timestamp" class="stat-value mono">—</code>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Manifest Integrity</span>
+          <span id="meta-integrity-badge" class="status-badge status-neutral">PENDING</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="verifier-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="verifier-heading">Browser-Side SHA-256 Integrity Verifier</h2>
+          <p class="card-subtitle">Recomputes digests in-browser via <code class="mono">crypto.subtle.digest("SHA-256", ...)</code></p>
+        </div>
+        <div class="button-group">
+          <button id="simulate-tamper-btn" class="btn btn-warning" type="button">
+            Simulate Tamper Test
+          </button>
+          <button id="reset-bundle-btn" class="btn btn-secondary" type="button">
+            Reset Bundle
+          </button>
+          <button id="reverify-btn" class="btn btn-secondary" type="button">
+            Re-verify SHA-256
+          </button>
+        </div>
+      </div>
+
+      <div id="tamper-alert" class="tamper-alert hidden" role="alert">
+        Simulated tamper applied in memory to an artifact. Re-verification detected a SHA-256 mismatch. Click <strong>Reset Bundle</strong> to restore the original un-tampered state.
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artifact Path</th>
+              <th>Size</th>
+              <th>Manifest SHA-256</th>
+              <th>Computed SHA-256</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="manifest-table-body">
+            <tr>
+              <td colspan="5" class="empty-cell">Loading manifest...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card advisor-panel" aria-labelledby="advisor-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="advisor-heading">AI Triage Advisor (Non-Authoritative)</h2>
+          <p class="card-subtitle" id="advisor-meta-label">Advisory guidance over pre-sanitized findings</p>
+        </div>
+        <span id="advisor-only-badge" class="pill pill-advisory">advisory_only: true</span>
+      </div>
+
+      <div id="advisor-notice" class="advisory-notice">
+        <strong>Non-Authoritative Guidance:</strong> This advisory output assists triage and remediation planning. It does <strong>not</strong> alter deterministic finding severity, confidence, fingerprints, or <code>SHA-256</code> manifest hashes.
+      </div>
+
+      <div id="advisor-panel-body" class="advisor-panel-body">
+        <p class="empty-cell">Loading advisory output...</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="findings-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="findings-heading">Findings Explorer</h2>
+          <p class="card-subtitle" id="findings-count-label">0 findings</p>
+        </div>
+        <div class="filters">
+          <label class="filter-control">
+            <span>Severity</span>
+            <select id="severity-filter">
+              <option value="all">All</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+              <option value="info">Info</option>
+            </select>
+          </label>
+          <label class="filter-control">
+            <span>Confidence</span>
+            <select id="confidence-filter">
+              <option value="all">All</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="findings-list" class="findings-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>VaptGuard Evidence Workbench (V1.1 Static Viewer) — Zero backend, zero live scanning, 100% client-side.</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

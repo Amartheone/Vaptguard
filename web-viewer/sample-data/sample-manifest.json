@@ -1,0 +1,30 @@
+{
+  "assessment_id": "vapt-demo-20261205",
+  "created_at": "2026-12-05T12:15:01+00:00",
+  "hash_algorithm": "sha256",
+  "target_url": "http://127.0.0.1:3000/login",
+  "scope_policy": "default-deny (http://127.0.0.1:3000)",
+  "artifacts": [
+    {
+      "path": "sample-findings.json",
+      "sha256": "e3956d9ace02fb518e769c05ace202b0a5ec9200fac6fbeb7ac2a652a083f90e",
+      "size_bytes": 3774,
+      "content_type": "application/json",
+      "recorded_at": "2026-12-05T12:15:01+00:00"
+    },
+    {
+      "path": "sample-advisory.json",
+      "sha256": "2e207d94164ae2e8f0194e9277b00b07ac5d97308b94663e7a7778e2fb4c7fb8",
+      "size_bytes": 3894,
+      "content_type": "application/json",
+      "recorded_at": "2026-12-05T12:15:01+00:00"
+    },
+    {
+      "path": "sample-report.md",
+      "sha256": "96c2300d07cd957a92dbb90bf0235a4ae5e5561327e3573981b3451e11b3e29d",
+      "size_bytes": 811,
+      "content_type": "text/markdown",
+      "recorded_at": "2026-12-05T12:15:01+00:00"
+    }
+  ]
+}
