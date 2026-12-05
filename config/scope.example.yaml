@@ -1,0 +1,23 @@
+# VAPT Evidence Workbench - Authorized Scope Policy (Example)
+#
+# Default-deny policy: any scheme, host, or port not explicitly listed
+# in the allowlists below will be rejected by ScopeGuard before any
+# network request is sent.
+
+default_action: deny
+
+allowed_schemes:
+  - http
+  - https
+
+allowed_hosts:
+  - localhost
+  - 127.0.0.1
+
+allowed_ports:
+  - 3000
+  - 8000
+  - 8080
+
+max_redirects: 3
+timeout_seconds: 5

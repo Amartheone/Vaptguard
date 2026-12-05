@@ -1,0 +1,17 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+
+# OS metadata
+.DS_Store
+
+# Runtime scan outputs (keep directory placeholder if present)
+evidence_store/*
+!evidence_store/.gitkeep
